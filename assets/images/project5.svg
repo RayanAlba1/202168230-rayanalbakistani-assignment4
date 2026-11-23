@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <rect width="640" height="360" fill="#eef3f7"/>
+  <rect x="90" y="50" width="460" height="240" rx="14" fill="#ffffff" stroke="#0d1b2a" stroke-width="4"/>
+  <rect x="90" y="50" width="460" height="34" rx="14" fill="#0d1b2a"/>
+  <circle cx="114" cy="67" r="6" fill="#00b7b3"/>
+  <circle cx="134" cy="67" r="6" fill="#9db0c2"/>
+  <circle cx="154" cy="67" r="6" fill="#9db0c2"/>
+  <rect x="120" y="110" width="180" height="18" rx="4" fill="#0d1b2a"/>
+  <rect x="120" y="140" width="250" height="10" rx="4" fill="#9db0c2"/>
+  <rect x="120" y="160" width="220" height="10" rx="4" fill="#9db0c2"/>
+  <rect x="120" y="190" width="110" height="30" rx="15" fill="#00b7b3"/>
+  <rect x="400" y="110" width="120" height="120" rx="60" fill="#e6faf9" stroke="#00b7b3" stroke-width="4"/>
+  <text x="460" y="180" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#0d1b2a">&lt;/&gt;</text>
+  <text x="320" y="330" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" fill="#0d1b2a">Portfolio website — SWE 363 (placeholder)</text>
+</svg>
