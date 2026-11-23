@@ -1,14 +1,5 @@
-# OS files
 .DS_Store
-Thumbs.db
-
-# Editor
-.vscode/
-.idea/
-
-# Node (in case a local dev server / tooling is added later)
 node_modules/
-npm-debug.log*
-
-# Env
-.env
+*.zip
+*-ai-evidence*
+.vscode/

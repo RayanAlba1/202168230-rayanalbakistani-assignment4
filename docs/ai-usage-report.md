@@ -1,51 +1,48 @@
-# AI Usage Report — Assignment 3 (Advanced Functionality)
+# AI Usage Report — Assignment 4 (Personal Web Application)
 
 ## Tools used and use cases
 
 | Tool | Model | How I used it |
 |---|---|---|
-| Claude (Anthropic), in the Claude desktop app (Cowork) | `claude-opus-5-5` | Read the Assignment 3 guideline and my Assignment 2 code, proposed the feature set, wrote the HTML/CSS/JS changes, wrote the README and both docs, tested the site with Playwright (Chromium) and Lighthouse, and fixed the problems those tests found. |
+| Claude (Anthropic), Claude desktop app (Cowork) | `claude-opus-5-5` | Read the Assignment 4 guideline and planned the work with me; I chose the innovation feature (a café queue simulator, from my ISE background) out of four options it proposed. It wrote the Queue Lab code, the page changes, the README, the user guide and the technical documentation, tested everything in a headless browser and Lighthouse, and prepared the slides and a script outline for the video. |
 
-No other AI tools (Copilot, ChatGPT, autocomplete) were used for this assignment.
+No other AI tools were used.
 
 ## Usage Log
 
 | ID | Tool (model) | Date | Purpose | Files affected | What you changed and how you verified it |
 |---|---|---|---|---|---|
-| C01 | Claude (`claude-opus-5-5`) | 2026-11-23 | Build Assignment 3 on top of Assignment 2: Open-Meteo weather + extended GitHub API (language filter, sort, cache, lazy load), projects level/type/search/sort pipeline, multi-step contact form, visit timer, saved preferences, performance work; README, technical documentation and this report; automated tests and Lighthouse | `index.html`, `css/styles.css`, `js/script.js`, `assets/images/project5.svg`, `README.md`, `docs/technical-documentation.md`, `docs/ai-usage-report.md` | I asked for the assignment to be completed and submitted, reviewed the result and pushed it from my own GitHub account. Verification was done in the same conversation: Playwright tests of every feature (including both APIs failing), a 390 px phone check, and Lighthouse (Performance 98, Accessibility 100, Best Practices 96, SEO 100). The code is Claude's version; I did not rewrite it by hand. |
-| A01 | Claude (`claude-opus-5-5`) | 2026-11-23 | The generated site files (in the evidence ZIP under `artifacts/`) | same as C01 | The committed files are the generated version without manual edits. |
+| C01 | Claude (`claude-opus-5-5`) | 2026-11-23 | Plan and build Assignment 4 on top of Assignment 3: Café Queue Lab (simulation + Erlang C), polish, documentation, tests | `index.html`, `css/styles.css`, `js/queue-lab.js`, `js/script.js`, `README.md`, `docs/*` | I picked the feature and the café scenario. Verified by: checking the formula against the textbook M/M/1 result (average wait 1.0 min), comparing the simulation with the formula over 200 simulated days (0.54 vs 0.56 min), Playwright tests of every control and of the Assignment 3 features, a 390 px dark-mode check, and Lighthouse (desktop 100/100/96/100). |
+| A01 | Claude (`claude-opus-5-5`) | 2026-11-23 | Generated site files before my edits (evidence ZIP, `artifacts/`) | same as C01 | Kept as generated, for comparison with the final repository. |
 
-The complete conversation (C01) and the artifacts (A01) are in
-`202168230-rayanalbakistani-assignment3-ai-evidence.zip`, submitted on Blackboard and not committed here.
-Every commit in this repository that contains code is marked `Assisted-by: Claude (claude-opus-5-5)`.
+The complete conversation (C01) and the artifacts are in `202168230-rayanalbakistani-assignment4-ai-evidence.zip`,
+submitted on Blackboard and not committed here. Commits with AI-assisted code end with `Assisted-by: Claude (claude-opus-5-5)`.
 
 ## Benefits and challenges
 
 **Benefits**
-- Turning the guideline into a concrete plan quickly: one feature per requirement, built on the Assignment 2 code instead of starting over.
-- Automated testing found real bugs before submission:
-  - all three contact-form steps were visible at once, because the CSS `display: flex` overrode the `hidden` attribute (fixed with `.form-step[hidden] { display: none; }`);
-  - project images were stretched on phones, because the new `height` attribute was not paired with `height: auto` in CSS;
-  - Lighthouse flagged low colour contrast on the small teal text in light mode (fixed with a darker teal).
+- I could turn an idea from my own field (queueing theory from ISE) into a working, tested web feature quickly.
+- Automated checks caught real problems: the active menu link failed the colour-contrast check in light mode,
+  and the last hour label on the chart was cut off on phones. Both were fixed.
 
-**Challenges / limitations**
-- The test environment could not reach the Open-Meteo API, so the weather widget was only verified on its fallback path there; the live site has to be checked in a normal browser.
-- AI output needs checking against reality: project start dates on the cards are shown by year only, and the thumbnails are still placeholders.
-- The assignment was submitted after the deadline, which AI could not change.
+**Challenges**
+- The simulation is random, so one simulated day never matches the formula exactly; it had to be checked
+  over many days instead.
+- The model is simplified (one line, exponential times); the documentation says so.
 
 ## Learning outcomes
 
-- **Combining conditions in one pipeline**: filtering by level, then type, then search, then sorting what is left — and saving all four choices as one JSON object that is validated when it is read back.
-- **Shared API helper**: one `fetchJSON()` with `AbortController` time-out, offline detection and status-specific messages serves two different APIs.
-- **Performance techniques**: lazy-loading an API call with `IntersectionObserver`, caching it in `sessionStorage`, debouncing input, throttling scroll with `requestAnimationFrame`, and `defer` on the script.
-- **Multi-step forms**: validating only the current step, rules that depend on another field (message length depends on the topic), a review step, and a draft that survives a refresh.
-- **Why `hidden` can fail**: any CSS `display` rule on the element wins over the `hidden` attribute.
+- **Simulation in the browser**: generating random arrivals and prep times, a first-come-first-served
+  multi-server queue, and seeded random numbers so a run can be replayed.
+- **Checking code against theory**: using the Erlang C formula as a test oracle for the simulation.
+- **Drawing charts without a library**: building an SVG path from data, with accessible `<title>`/`<desc>`.
+- **Organising code**: keeping pure functions (no DOM) separate from the UI code in their own file.
 
 ## Responsible use and modifications
 
-- The AI-generated code was tested automatically before it was committed (results above and in `docs/technical-documentation.md`), and the bugs the tests found were fixed before submission.
-- All API text is escaped before it is inserted into the page, and no API keys or secrets are used.
-- The report states plainly that the code is AI-generated and that I did not rewrite it; the full conversation is provided as evidence.
+- Every AI change was tested before it was committed (results above and in `docs/technical-documentation.md`).
+- No keys, passwords or personal data were shared with the AI; the site uses only public, key-less APIs.
+- The project card for this site states that the code was written with AI assistance.
 
 ## Declaration
 

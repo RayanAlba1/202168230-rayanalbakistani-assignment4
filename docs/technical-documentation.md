@@ -1,19 +1,22 @@
-# Technical Documentation — Assignment 3
+# Technical Documentation — Assignment 4 (Personal Web Application)
 
 ## Overview
 
-Single-page static portfolio (About, Projects, GitHub, Contact). No backend, no framework
-and no build tooling: semantic HTML, one stylesheet and one deferred script. Runtime network
-dependencies are two public APIs (GitHub REST, Open-Meteo) and Google Fonts.
+Single-page static portfolio (About, Projects, Café Queue Lab, GitHub, Contact). No backend, no
+framework and no build tooling: semantic HTML, one stylesheet and two deferred scripts. Runtime network
+dependencies are two public APIs (GitHub REST, Open-Meteo) and Google Fonts; the Queue Lab runs
+entirely in the browser.
 
 ## Architecture
 
 ```
 index.html         page structure; all project cards are real HTML (readable without JS)
-css/styles.css     A1 styles → "Assignment 2 additions" → "Assignment 3 additions"
-js/script.js       shared helpers + nine init functions called on DOMContentLoaded
+css/styles.css     A1 styles → "Assignment 2 additions" → "Assignment 3 additions" → "Assignment 4 additions"
+js/queue-lab.js    Café Queue Lab: pure simulation/formula functions + initQueueLab()
+js/script.js       shared helpers + init functions called on DOMContentLoaded (incl. initQueueLab)
 assets/images/     avatar + five 640×360 SVG placeholders
-docs/              this file + the AI usage report
+docs/              this file, the user guide and the AI usage report
+presentation/      slides.pdf + demo-video.mp4
 ```
 
 ### `js/script.js` — module map
@@ -27,6 +30,7 @@ docs/              this file + the AI usage report
 | `initMobileNav()` | Hamburger menu | — |
 | `initGreeting()` | Time-of-day greeting, save/forget visitor name | `localStorage.visitorName` |
 | `initProjects()` | Level → type → search → sort pipeline, level message, results sentence, empty state, delegated expand/collapse | `localStorage.projectPrefs` |
+| `initQueueLab()` *(queue-lab.js)* | Sliders → simulation → result cards, SVG chart, verdict, Erlang C staffing table | `localStorage.labPrefs` |
 | `initWeather()` | Current temperature + condition for Dhahran | Open-Meteo `GET /v1/forecast` |
 | `initGitHubFeed()` | Lazy load, 10-minute cache, language filter, sort, loading/error/empty states | GitHub `GET /users/RayanAlba1/repos`, `sessionStorage.githubCache`, `localStorage.githubPrefs` |
 | `initContactForm()` | Three-step form with per-step validation, topic rules, review, confirmation, draft | `sessionStorage.contactDraft` |
@@ -34,6 +38,44 @@ docs/              this file + the AI usage report
 | `initScrollEffects()` | Reveal on scroll, active nav link, rAF-throttled back-to-top | — |
 
 ## Feature details
+
+### Café Queue Lab (Assignment 4 innovation feature)
+
+`js/queue-lab.js` is split into pure functions (no DOM, easy to test) and one UI function.
+
+| Function | What it does |
+|---|---|
+| `createRandom(seed)` | Seeded random generator (mulberry32). The seed is derived from the "day" number, so a day can be replayed exactly |
+| `sampleExponential(mean, random)` | Inverse-transform sample: `-mean · ln(1 − u)` |
+| `simulateRush(scenario, seed)` | Discrete-event simulation of one rush (see below) |
+| `summarise(result)` | Average wait, 90th-percentile wait, share waiting over 5 minutes |
+| `erlangC(arrivalsPerHour, serviceMinutes, servers)` | M/M/c formula: utilisation, expected wait, P(wait ≤ 5 min) |
+| `recommendStaff(...)` | Smallest team (1–5) with P(wait ≤ 5 min) ≥ 90%, or `null` |
+| `initQueueLab()` | Reads/validates the sliders, saves them, renders cards, chart, verdict and table |
+
+**Simulation model.** Inter-arrival times are exponential with mean `60 / arrivals` minutes and
+prep times exponential with mean `service` minutes (Poisson arrivals, M/M/c). Customers are
+generated until the rush ends. Each customer goes to the barista who becomes free first:
+`start = max(arrival, freeAt[b])`, `end = start + prep`, `wait = start − arrival`. Customers who
+arrive before the end are all served. Queue length is sampled at every whole minute
+(arrived but not yet started), and utilisation is barista busy time inside the rush divided by
+`servers × duration`.
+
+**Formula.** With λ = arrivals/60, μ = 1/service, offered load a = λ/μ and ρ = a/c:
+if ρ ≥ 1 the system is unstable (the line grows without limit — shown as "Overloaded");
+otherwise the Erlang C probability of waiting is
+`C = (aᶜ/c! · 1/(1−ρ)) / (Σₖ₌₀^{c−1} aᵏ/k! + aᶜ/c! · 1/(1−ρ))`,
+the expected wait is `Wq = C / (cμ − λ)` and `P(wait > t) = C · e^{−(cμ−λ)t}`.
+The sums are built term by term (`term *= a / k`) to avoid large factorials.
+
+**Verification.** M/M/1 with λ = 0.5/min and μ = 1/min gives Wq = 1.0 min, matching the textbook
+result ρ/(μ − λ). For 40 customers/hour, 2.5 min and 3 baristas, the average simulated wait over
+200 four-hour days was 0.54 min against the formula's 0.56 min.
+
+**Rendering.** The chart is an inline SVG built from a path string (line + filled area, three
+gridlines, hour labels); `<title>`/`<desc>` are kept for screen readers and `<desc>` is updated
+with the longest queue. Slider input is debounced (60 ms) so dragging stays smooth. Saved values
+are clamped to each slider's range when read back.
 
 ### Projects pipeline (complex logic)
 
@@ -97,22 +139,25 @@ There is still no backend: sending is simulated with a 700 ms "Sending…" state
 | `githubPrefs` | local | `{ language, sort }` |
 | `githubCache` | session | `{ savedAt, repos[] }`, valid 10 minutes |
 | `contactDraft` | session | `{ name, email, topic, message }` |
+| `labPrefs` | local | `{ arrivals, service, servers, hours }` |
 
 ## Performance
 
-- `<script defer>`; no libraries.
+- `<script defer>` for both scripts; no libraries (the Queue Lab chart is hand-drawn SVG).
 - GitHub request deferred until the section is within 300 px of the viewport; 10-minute cache.
 - Debounced search; `requestAnimationFrame`-throttled scroll handler; event delegation for cards.
 - SVG images with explicit `width`/`height` (no layout shift), `loading="lazy"`, `decoding="async"`;
   the avatar uses `fetchpriority="high"`.
-- Lighthouse 12, desktop, local server: **Performance 98, Accessibility 100, Best Practices 96,
-  SEO 100**; LCP 1.5–2.6 s, CLS 0. (Best Practices loses points only because the test sandbox
-  blocked Google Fonts and the APIs, which logs console errors.)
+- Lighthouse 12, local server (Assignment 4 build): **desktop — Performance 100, Accessibility 100,
+  Best Practices 96, SEO 100** (LCP 0.7 s, CLS 0, TBT 0 ms); **mobile — Performance 97,
+  Accessibility 100, Best Practices 96, SEO 100** (LCP 2.5 s). Best Practices loses points only because
+  the test sandbox blocked Google Fonts and the APIs, which logs console errors.
 
 ## Accessibility
 
-`aria-live` on every status area (greeting, results, level message, weather, GitHub status,
-field errors, form status); radio-button level picker inside a `fieldset/legend`; visible focus
+`aria-live` on every status area (greeting, results, level message, weather, Queue Lab results,
+GitHub status, field errors, form status); labelled sliders with `<output>` values; the Queue Lab chart
+has `<title>`/`<desc>` and a text verdict, and the staffing table uses proper `th scope` headers; radio-button level picker inside a `fieldset/legend`; visible focus
 styles; darker teal for small accent text in light mode to meet WCAG AA contrast;
 `prefers-reduced-motion` support from Assignment 2.
 
@@ -127,10 +172,17 @@ Automated with Playwright (Chromium) against a local server:
 - contact form: step-1 errors, topic hint, topic-dependent length error, review content,
   missing confirmation, successful send and reset to step 1;
 - 390 px dark-mode phone viewport: no horizontal overflow.
+- Queue Lab: default scenario numbers, 1 barista → "Overloaded" verdict and red workload line,
+  *Simulate another day* changes the day and customer count, scenario restored after reload,
+  *Reset* restores the defaults; formula checked against known M/M/1 values and a 200-day
+  simulation average (see above).
 
 ## Known limitations / next steps
 
 - The contact form does not send anything yet (backend planned with Node/Express).
-- Project dates are shown by year and the thumbnails are placeholders.
+- Project dates are shown by year and the thumbnails are illustrations, not real screenshots.
+- The Queue Lab assumes exponential arrival and prep times and a single shared line; real cafés
+  have batching, mobile orders and different drink times (possible next step: drink mix and a
+  second line for mobile orders).
 - The GitHub list is subject to the unauthenticated rate limit (60 requests/hour per IP);
   the cache and the error message soften this.
