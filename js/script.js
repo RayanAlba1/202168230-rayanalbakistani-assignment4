@@ -1,5 +1,8 @@
 /* =========================================================
-   Rayan Albakistani — Portfolio (Assignment 3: Advanced Functionality)
+   Rayan Albakistani — Portfolio (Assignment 4: Personal Web Application)
+
+   Main script. The Café Queue Lab (Assignment 4's new feature) lives in
+   js/queue-lab.js and is started from here with initQueueLab().
 
    Carried over from Assignments 1–2:
      1) Dark / light theme (saved in localStorage)
@@ -16,6 +19,10 @@
      7) Multi-step contact form — each step validated before the next,
         topic-specific hints, draft kept in sessionStorage, review step
      8) Visit timer that pauses while the tab is hidden
+
+   New in Assignment 4:
+    10) Café Queue Lab — queue simulation + Erlang C staffing table
+        (js/queue-lab.js), scenario saved in localStorage
    ========================================================= */
 
 const STORAGE_KEYS = {
@@ -25,6 +32,7 @@ const STORAGE_KEYS = {
   githubPrefs: 'githubPrefs',   // { language, sort }
   githubCache: 'githubCache',   // sessionStorage: { savedAt, repos }
   contactDraft: 'contactDraft', // sessionStorage: { name, email, topic, message }
+  labPrefs: 'labPrefs',         // { arrivals, service, servers, hours } — used in queue-lab.js
 };
 
 const GITHUB_USER = 'RayanAlba1';
@@ -36,6 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initMobileNav();
   initGreeting();
   initProjects();
+  initQueueLab();
   initWeather();
   initGitHubFeed();
   initContactForm();
