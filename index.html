@@ -10,8 +10,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
   <meta name="theme-color" content="#0d1b2a" />
+  <meta property="og:title" content="Rayan Albakistani | Portfolio" />
+  <meta property="og:description" content="Industrial &amp; Systems Engineer — projects, a live café queue simulator, and my GitHub work." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1b2a'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='700' text-anchor='middle' fill='%2300b7b3'%3ER%3C/text%3E%3C/svg%3E" />
 </head>
 <body>
+  <noscript><p class="noscript">This site works best with JavaScript on — the project filters, Queue Lab, GitHub list and contact form need it. All text content is still readable.</p></noscript>
 
   <!-- ===== Navigation ===== -->
   <header class="site-header">
@@ -25,6 +30,7 @@
       <ul class="nav-links" id="navLinks">
         <li><a href="#about" data-nav>About</a></li>
         <li><a href="#projects" data-nav>Projects</a></li>
+        <li><a href="#lab" data-nav>Queue Lab</a></li>
         <li><a href="#github" data-nav>GitHub</a></li>
         <li><a href="#contact" data-nav>Contact</a></li>
       </ul>
@@ -264,12 +270,12 @@
           </article>
 
 
-          <article class="project-card reveal" data-date="2026-09" data-level="beginner" data-status="progress" data-category="web" data-keywords="portfolio website html css javascript github pages api swe 363 assignment">
+          <article class="project-card reveal" data-date="2026-09" data-level="intermediate" data-status="done" data-category="web engineering" data-keywords="portfolio website html css javascript github pages api swe 363 assignment queue simulation erlang">
             <img src="assets/images/project5.svg" width="640" height="360" loading="lazy" decoding="async" alt="Placeholder illustration for this portfolio website" class="project-thumb" />
             <div class="project-body">
               <div class="project-head">
                 <h3>This Portfolio Website</h3>
-                <span class="status-pill status-progress">In progress</span>
+                <span class="status-pill status-done">Completed</span>
               </div>
               <p class="project-summary">
                 The site you're on: built step by step in SWE 363 with plain HTML, CSS and
@@ -277,20 +283,22 @@
               </p>
               <div class="project-details" hidden>
                 <p>
-                  Each assignment adds a layer: a responsive layout first, then interactivity,
-                  and now live data from two public APIs, combined filtering and sorting,
-                  a multi-step contact form and saved preferences.
+                  Each assignment added a layer: a responsive layout first, then interactivity,
+                  then live data from two public APIs, combined filtering and sorting and a
+                  multi-step form — and finally the Café Queue Lab, a queueing simulation
+                  that brings my Industrial Engineering background into the site.
                 </p>
                 <ul class="detail-list">
-                  <li>Role: everything — design, code, documentation</li>
-                  <li>Stack: HTML, CSS, vanilla JavaScript, GitHub API, Open-Meteo API</li>
-                  <li>Status: grows with every SWE 363 assignment</li>
+                  <li>Role: ideas, content and testing; code written with AI assistance (declared in the repository)</li>
+                  <li>Stack: HTML, CSS, vanilla JavaScript, SVG, GitHub API, Open-Meteo API</li>
+                  <li>Status: final SWE 363 version (Assignment 4)</li>
                 </ul>
               </div>
               <ul class="tag-list">
                 <li>HTML/CSS</li>
                 <li>JavaScript</li>
                 <li>APIs</li>
+                <li>Simulation</li>
               </ul>
               <div class="project-links">
                 <button class="project-link toggle-details" aria-expanded="false">Read more ↓</button>
@@ -307,10 +315,110 @@
       </div>
     </section>
 
+    <!-- ===== Café Queue Lab (innovation feature: discrete-event simulation + Erlang C check) ===== -->
+    <section id="lab" class="section lab-section">
+      <div class="container">
+        <h2 class="section-title reveal"><span class="section-num">02.</span> Café Queue Lab</h2>
+        <p class="section-intro reveal">
+          An Industrial Engineering tool you can play with. How many baristas does a café need at rush hour?
+          Set the demand and the prep time, and a simulated rush runs instantly: every customer is generated, queued and served,
+          and the result is checked against the queueing-theory formula.
+        </p>
+
+        <div class="lab-grid reveal">
+          <!-- Inputs -->
+          <form class="lab-panel lab-inputs" id="labForm" novalidate>
+            <h3 class="lab-panel-title">Scenario</h3>
+
+            <div class="lab-field">
+              <label for="labArrivals">Customers per hour</label>
+              <div class="lab-range">
+                <input type="range" id="labArrivals" min="10" max="120" step="5" value="40" />
+                <output for="labArrivals" id="labArrivalsOut">40</output>
+              </div>
+            </div>
+
+            <div class="lab-field">
+              <label for="labService">Average prep time per order (minutes)</label>
+              <div class="lab-range">
+                <input type="range" id="labService" min="1" max="6" step="0.5" value="2.5" />
+                <output for="labService" id="labServiceOut">2.5</output>
+              </div>
+            </div>
+
+            <div class="lab-field">
+              <label for="labServers">Baristas on shift</label>
+              <div class="lab-range">
+                <input type="range" id="labServers" min="1" max="5" step="1" value="2" />
+                <output for="labServers" id="labServersOut">2</output>
+              </div>
+            </div>
+
+            <div class="lab-field">
+              <label for="labHours">Length of the rush (hours)</label>
+              <div class="lab-range">
+                <input type="range" id="labHours" min="1" max="4" step="1" value="2" />
+                <output for="labHours" id="labHoursOut">2</output>
+              </div>
+            </div>
+
+            <p class="lab-load" id="labLoad" aria-live="polite"></p>
+
+            <div class="lab-actions">
+              <button type="button" class="btn btn-primary btn-small" id="labNewDay">Simulate another day</button>
+              <button type="button" class="btn btn-ghost btn-small" id="labReset">Reset</button>
+            </div>
+          </form>
+
+          <!-- Results -->
+          <div class="lab-panel lab-results" aria-live="polite">
+            <div class="lab-results-head">
+              <h3 class="lab-panel-title">Result</h3>
+              <span class="lab-day" id="labDay"></span>
+            </div>
+
+            <div class="lab-stats">
+              <div class="lab-stat"><span class="lab-stat-value" id="labAvgWait">–</span><span class="lab-stat-label">average wait</span></div>
+              <div class="lab-stat"><span class="lab-stat-value" id="labP90">–</span><span class="lab-stat-label">90% waited at most</span></div>
+              <div class="lab-stat"><span class="lab-stat-value" id="labLate">–</span><span class="lab-stat-label">waited over 5 min</span></div>
+              <div class="lab-stat"><span class="lab-stat-value" id="labUtil">–</span><span class="lab-stat-label">baristas busy</span></div>
+            </div>
+
+            <figure class="lab-chart">
+              <svg id="labChart" viewBox="0 0 600 220" role="img" aria-labelledby="labChartTitle labChartDesc" preserveAspectRatio="none">
+                <title id="labChartTitle">People waiting in line during the rush</title>
+                <desc id="labChartDesc">Run the simulation to draw the chart.</desc>
+              </svg>
+              <figcaption>People waiting in line, minute by minute</figcaption>
+            </figure>
+
+            <p class="lab-verdict" id="labVerdict"></p>
+          </div>
+        </div>
+
+        <!-- Staffing table from the M/M/c (Erlang C) formula -->
+        <div class="lab-panel lab-theory reveal">
+          <h3 class="lab-panel-title">What the formula says for each staffing level</h3>
+          <p class="lab-note">
+            Queueing theory (the M/M/c model) gives the expected wait without simulating anyone.
+            The highlighted row is the smallest team that serves at least 90% of customers within 5 minutes.
+          </p>
+          <div class="table-scroll">
+            <table class="lab-table">
+              <thead>
+                <tr><th scope="col">Baristas</th><th scope="col">Busy</th><th scope="col">Average wait</th><th scope="col">Within 5 min</th></tr>
+              </thead>
+              <tbody id="labTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== Live GitHub feed (public API + loading / error / empty states) ===== -->
     <section id="github" class="section github-section">
       <div class="container">
-        <h2 class="section-title reveal"><span class="section-num">02.</span> Live from GitHub</h2>
+        <h2 class="section-title reveal"><span class="section-num">03.</span> Live from GitHub</h2>
         <p class="section-intro reveal">
           My public repositories, fetched live from the GitHub API when you scroll here. Filter them by language
           and sort them — results are cached for 10 minutes so the page stays fast.
@@ -347,7 +455,7 @@
     <!-- ===== Contact ===== -->
     <section id="contact" class="section contact-section">
       <div class="container">
-        <h2 class="section-title reveal"><span class="section-num">03.</span> Get in touch</h2>
+        <h2 class="section-title reveal"><span class="section-num">04.</span> Get in touch</h2>
         <p class="section-intro reveal">
           Have a project, an opportunity, or just want to say hi? Drop me a message below.
         </p>
@@ -438,6 +546,7 @@
 
   <button class="to-top" id="toTop" aria-label="Back to top" hidden>↑</button>
 
+  <script src="js/queue-lab.js" defer></script>
   <script src="js/script.js" defer></script>
 </body>
 </html>
