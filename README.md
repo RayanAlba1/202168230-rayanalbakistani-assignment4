@@ -41,7 +41,7 @@ Plain HTML, CSS and JavaScript — no frameworks, no build step, no API keys.
      and the next free barista serves the next person in line (first come, first served).
    - A *formula check*: the same scenario is solved with the M/M/c (Erlang C) queueing model, and
      the simulation's average wait is shown next to the formula's.
-   - A *staffing table* for 1–5 baristas that highlights the smallest team serving at least 90%
+   - A *staffing table* for 1–6 baristas that highlights the smallest team serving at least 90%
      of customers within 5 minutes.
    - A queue-length chart drawn as plain SVG, and a "Simulate another day" button (seeded random
      numbers, so every day can be replayed exactly).

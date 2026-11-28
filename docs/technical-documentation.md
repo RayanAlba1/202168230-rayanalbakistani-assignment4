@@ -50,7 +50,7 @@ presentation/      slides.pdf + demo-video.mp4
 | `simulateRush(scenario, seed)` | Discrete-event simulation of one rush (see below) |
 | `summarise(result)` | Average wait, 90th-percentile wait, share waiting over 5 minutes |
 | `erlangC(arrivalsPerHour, serviceMinutes, servers)` | M/M/c formula: utilisation, expected wait, P(wait ≤ 5 min) |
-| `recommendStaff(...)` | Smallest team (1–5) with P(wait ≤ 5 min) ≥ 90%, or `null` |
+| `recommendStaff(...)` | Smallest team (1–6) with P(wait ≤ 5 min) ≥ 90%, or `null` |
 | `initQueueLab()` | Reads/validates the sliders, saves them, renders cards, chart, verdict and table |
 
 **Simulation model.** Inter-arrival times are exponential with mean `60 / arrivals` minutes and

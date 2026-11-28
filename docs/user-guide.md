@@ -40,7 +40,7 @@ A what-if tool for a café at rush hour.
 1. Set the four sliders:
    - **Customers per hour** — how busy the rush is (10–120).
    - **Average prep time per order** — minutes per drink/order (1–6).
-   - **Baristas on shift** — 1 to 5.
+   - **Baristas on shift** — 1 to 6.
    - **Length of the rush** — 1 to 4 hours.
 2. The result updates as you slide:
    - **Average wait** and **90% waited at most** — how long people stood in line.
@@ -50,7 +50,7 @@ A what-if tool for a café at rush hour.
    - **The verdict** — whether the target (90% served within 5 minutes) was met, how the simulation
      compares with the formula, and the smallest team that meets the target.
 3. **Simulate another day** runs the same scenario with different random customers — real days vary.
-4. The **table** below shows, for 1–5 baristas, what queueing theory predicts. The ✓ row is the
+4. The **table** below shows, for 1–6 baristas, what queueing theory predicts. The ✓ row is the
    recommended team; "your choice" marks the current slider value.
 5. **Reset** returns to the default scenario. Your last scenario is remembered after a reload.
 
