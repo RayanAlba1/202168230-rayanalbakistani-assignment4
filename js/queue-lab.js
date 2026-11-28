@@ -22,7 +22,7 @@ const LAB_DEFAULTS = { arrivals: 40, service: 2.5, servers: 2, hours: 2 };
 const LAB_LIMITS = {
   arrivals: [10, 120],
   service: [1, 6],
-  servers: [1, 5],
+  servers: [1, 6],
   hours: [1, 4]
 };
 
@@ -136,7 +136,7 @@ function erlangC(arrivalsPerHour, serviceMinutes, servers) {
   };
 }
 
-/** Smallest number of baristas (1–5) that meets the 90%-within-5-minutes target, or null. */
+/** Smallest number of baristas (1–6) that meets the 90%-within-5-minutes target, or null. */
 function recommendStaff(arrivalsPerHour, serviceMinutes) {
   for (let c = LAB_LIMITS.servers[0]; c <= LAB_LIMITS.servers[1]; c++) {
     if (erlangC(arrivalsPerHour, serviceMinutes, c).withinTarget >= LAB_TARGET_SHARE) return c;
@@ -238,7 +238,7 @@ function initQueueLab() {
   function buildVerdict(scenario, stats, theory) {
     const best = recommendStaff(scenario.arrivals, scenario.service);
     const bestText = best === null
-      ? 'Even 5 baristas are not enough for this demand.'
+      ? 'Even 6 baristas are not enough for this demand.'
       : `The smallest team that meets the target is <strong>${best} barista${best > 1 ? 's' : ''}</strong>.`;
 
     if (!theory.stable) {
